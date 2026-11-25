@@ -1,0 +1,95 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: .NET 11 SDK + dotnet/skills for Copilot
+description: Adds the .NET 11 SDK, NuGet restore access and dotnet/skills plugins.
+
+# Runs our hook after the Copilot kit creates its config.json
+# (that kit skips the trusted-folder setup if the file already exists).
+requires: ["copilot"]
+
+args:
+  sdkTag:
+    default: "11.0"          # or pin an exact tag
+    pattern: '^[0-9A-Za-z.-]+$'
+    buildArg: DOTNET_SDK_TAG
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      # Open only while the install hook below runs (fetches dotnet/skills).
+      install:
+        allow:
+          - github.com:443
+          - api.github.com:443
+          - codeload.github.com:443
+          - raw.githubusercontent.com:443
+          - objects.githubusercontent.com:443
+          - ts-crl.ws.symantec.com
+          - ts-ocsp.ws.symantec.com
+          - s.symcb.com
+          - s.symcd.com
+      # What the agent can reach while working.
+      runtime:
+        allow:
+          # NuGet restore
+          - api.nuget.org:443
+          - www.nuget.org:443
+          - globalcdn.nuget.org:443
+          # NuGet package search
+          - azuresearch-usnc.nuget.org:443
+          - azuresearch-ussc.nuget.org:443
+          - azuresearch-ea.nuget.org:443
+          - azuresearch-sea.nuget.org:443
+          # Package signature and revocation checks (HTTP and HTTPS)
+          - crl3.digicert.com
+          - crl4.digicert.com
+          - ocsp.digicert.com
+          - cacerts.digicert.com
+          - ts-crl.ws.symantec.com
+          - ts-ocsp.ws.symantec.com
+          - s.symcb.com
+          - s.symcd.com
+          # MS Docs etc
+          - www.microsoft.com
+          - learn.microsoft.com
+          # Optional: let the agent download other SDKs
+          - builds.dotnet.microsoft.com:443
+
+          #MCP Servers
+          - localhost:7777
+
+          # Optional: your private feed
+          # - nuget.example.com:443
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - description: Install dotnet/skills plugins
+          user: agent
+          command: |
+            set -eu
+            export HOME=/home/agent
+                        
+            # dotnet-skills
+            copilot plugin marketplace add dotnet/skills
+            copilot plugin install dotnet@dotnet-agent-skills
+            copilot plugin install dotnet11@dotnet-agent-skills
+            copilot plugin install dotnet-test@dotnet-agent-skills
+            copilot plugin install dotnet-diag@dotnet-agent-skills
+            copilot plugin install dotnet-nuget@dotnet-agent-skills
+
+        - description: Install AmazingMCP Server
+          user: agent
+          command: |
+            export DOTNET_CLI_TELEMETRY_OPTOUT=1
+            export PATH="$PATH:/home/agent/.dotnet/tools"
+            
+            # Install .Net MCP
+            dotnet tool install -g HoldMyCoolantMeatbag.AmazingMCP
+            /home/agent/.dotnet/tools/AmazingMCP --urls http://localhost:7777 &
+            copilot mcp add --transport http AmazingMCP http://localhost:7777
+
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      contentFile: ./dotnet11-context.md
