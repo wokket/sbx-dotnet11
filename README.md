@@ -1,9 +1,8 @@
 # Copilot CLI sandbox with .NET 11
 
-A v3 mixin kit layered on Docker's built-in `copilot` sandbox (Debian 13).
+A v3 kit layered on Docker's built-in `copilot` sandbox (Debian 13).
 
-You need a current `sbx` (v3 kits need 0.45 or later) and Docker with Buildx
-to build the local kit. Kits are Early Access, so the format may change.
+You need a current `sbx` and Docker to build the local kit. Kits are Early Access, so the format may change.
 
 ## What you get
 
@@ -16,10 +15,12 @@ to build the local kit. Kits are Early Access, so the format may change.
 
 From the folder containing `dotnet11/`:
 
-If you've never used `sbx` before:
+If you've never used `sbx` before you'll need to auth to gihub and set the auth token as a sbx secret:
 ``` bash
     sbx login
+    gh login
     sbx secret set github --command 'gh auth token'
+    sbx secret set copilot --command 'gh auth token'
 ```
 
 To create the sandbox:
@@ -29,15 +30,8 @@ To create the sandbox:
 
 You can monitor the logs and tweak network policies from inside `sbx`, or using `sbx policy log your-sandbox-name-here`
 
-Approve the kit's permission request if prompted.
-If Copilot says you aren't authorised, also store a Copilot token (a
-fine-grained token with the "Copilot Requests" permission), then recreate:
-``` bash
-    sbx secret set copilot
-```
-
 `--kit` applies only when a sandbox is created. After editing the kit:
-
+``` bash
     sbx rm dotnet11
-
-
+``` 
+and recreate to trigger a re-read of the kit files
