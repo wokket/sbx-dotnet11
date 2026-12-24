@@ -10,7 +10,7 @@ requires: ["copilot"]
 
 args:
   sdkTag:
-    default: "11.0"          # or pin an exact tag
+    default: "11.0.101"          # or pin an exact tag
     pattern: '^[0-9A-Za-z.-]+$'
     buildArg: DOTNET_SDK_TAG
 
@@ -89,6 +89,11 @@ capabilities:
             dotnet tool install -g HoldMyCoolantMeatbag.AmazingMCP
             /home/agent/.dotnet/tools/AmazingMCP --urls http://localhost:7777 &
             copilot mcp add --transport http AmazingMCP http://localhost:7777
+
+        - description: Install Squad
+          user: agent
+          command: |
+            curl -fsSL https://raw.githubusercontent.com/github/squad/main/scripts/install.sh | sh
 
   - type: com.docker.sandbox/agent-context@1
     config:

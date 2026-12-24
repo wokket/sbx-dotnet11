@@ -10,6 +10,7 @@ You need a current `sbx` and Docker to build the local kit. Kits are Early Acces
 - Network access for NuGet restore and package search
 - dotnet/skills plugins: dotnet, dotnet11, dotnet-msbuild, dotnet-nuget, dotnet-test
 - [AmazingMCP](https://github.com/remleo/AmazingMCP) for richer code semantics
+- [Squad](https://github.github.io/squad/)
 
 ## Run
 
