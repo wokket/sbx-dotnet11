@@ -16,8 +16,18 @@ RUN set -eu; \
     mkdir -p /out/usr/local/bin; \
     ln -s /usr/share/dotnet/dotnet /out/usr/local/bin/dotnet; \
     ln -s /usr/share/dotnet/dnx /out/usr/local/bin/dnx; \
-    for dir in /usr/lib/*-linux-gnu; do \
-      mkdir -p "/out$dir"; cp -a "$dir"/libicu*.so* "/out$dir"/; \
+    for dir in /lib/*-linux-gnu /usr/lib/*-linux-gnu; do \
+      mkdir -p "/out$dir"; cp -a "$dir"/*.so* "/out$dir"/; \
+    done; \
+    for file in /lib/ld-linux* /lib64/ld-linux*; do \
+      if [ -e "$file" ]; then \
+        mkdir -p "/out$(dirname "$file")"; \
+        cp -a "$file" "/out$(dirname "$file")/"; \
+      fi; \
+    done; \
+    for file in /bin/dash /bin/sh /usr/bin/cut /usr/bin/dirname /usr/bin/pwd /usr/bin/readlink /usr/bin/tail; do \
+      mkdir -p "/out$(dirname "$file")"; \
+      cp -a "$file" "/out$file"; \
     done
 
 # Mixin overlay: only the files added to the Copilot sandbox.

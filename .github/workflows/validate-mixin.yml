@@ -53,4 +53,4 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm sbx-dotnet11:smoke dotnet --info
-          docker run --rm sbx-dotnet11:smoke dnx --version
+          docker run --rm sbx-dotnet11:smoke dnx --help
