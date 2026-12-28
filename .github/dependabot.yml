@@ -7,3 +7,10 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /dotnet11
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5

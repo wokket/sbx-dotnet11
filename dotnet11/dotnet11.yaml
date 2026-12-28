@@ -10,8 +10,8 @@ requires: ["copilot"]
 
 args:
   sdkTag:
-    default: "11.0.101"          # or pin an exact tag
-    pattern: '^[0-9A-Za-z.-]+$'
+    default: "11.0.101@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831"
+    pattern: '^[0-9A-Za-z.@:-]+$'
     buildArg: DOTNET_SDK_TAG
 
 capabilities:
@@ -71,13 +71,12 @@ capabilities:
             set -eu
             export HOME=/home/agent
                         
-            # dotnet-skills
-            copilot plugin marketplace add dotnet/skills
-            copilot plugin install dotnet@dotnet-agent-skills
-            copilot plugin install dotnet11@dotnet-agent-skills
-            copilot plugin install dotnet-test@dotnet-agent-skills
-            copilot plugin install dotnet-diag@dotnet-agent-skills
-            copilot plugin install dotnet-nuget@dotnet-agent-skills
+            # Install the reviewed plugin revisions directly from GitHub.
+            copilot plugin install --from-github dotnet/skills/plugins/dotnet@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
+            copilot plugin install --from-github dotnet/skills/plugins/dotnet11@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
+            copilot plugin install --from-github dotnet/skills/plugins/dotnet-test@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
+            copilot plugin install --from-github dotnet/skills/plugins/dotnet-diag@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
+            copilot plugin install --from-github dotnet/skills/plugins/dotnet-nuget@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
 
         - description: Install AmazingMCP Server
           user: agent
@@ -86,12 +85,18 @@ capabilities:
             export PATH="$PATH:/home/agent/.dotnet/tools"
             
             # Install .Net MCP
-            dotnet tool install -g HoldMyCoolantMeatbag.AmazingMCP
+            dotnet tool install -g HoldMyCoolantMeatbag.AmazingMCP --version 1.5.1
+            copilot mcp add --transport http AmazingMCP http://localhost:7777
 
         - description: Install Squad
           user: agent
           command: |
-            curl -fsSL https://raw.githubusercontent.com/github/squad/main/scripts/install.sh | sh
+            set -eu
+            installer="$(mktemp)"
+            trap 'rm -f "$installer"' EXIT
+            curl -fsSL https://raw.githubusercontent.com/github/squad/26654f0c4dadb2625d764c1c69ec61da6c518094/scripts/install.sh -o "$installer"
+            printf '%s  %s\n' 748c4680e6fbde974ac6a15e2e834f033b821dbb19a79adb9387f5e97f7d5f65 "$installer" | sha256sum -c -
+            VERSION=v2.0.0 sh "$installer"
 
       startup:
         - description: Start AmazingMCP Server
