@@ -87,13 +87,17 @@ capabilities:
             
             # Install .Net MCP
             dotnet tool install -g HoldMyCoolantMeatbag.AmazingMCP
-            /home/agent/.dotnet/tools/AmazingMCP --urls http://localhost:7777 &
-            copilot mcp add --transport http AmazingMCP http://localhost:7777
 
         - description: Install Squad
           user: agent
           command: |
             curl -fsSL https://raw.githubusercontent.com/github/squad/main/scripts/install.sh | sh
+
+      startup:
+        - description: Start AmazingMCP Server
+          user: agent
+          command: |
+            nohup /home/agent/.dotnet/tools/AmazingMCP --urls http://localhost:7777 >/tmp/amazing-mcp.log 2>&1 &
 
   - type: com.docker.sandbox/agent-context@1
     config:
