@@ -1,19 +1,10 @@
 # Releasing
 
-## One-time repository setup
-
-4. Confirm that the Docker Hub repository is public and that its namespace
-   permits multi-architecture OCI images.
-
-The publish workflow has no registry credentials on pull requests. Its only
-write-capable job is gated by the protected environment and runs for published
-GitHub Releases.
-
 ## Release procedure
 
 1. Merge and validate the changes on `main`.
 2. Create a GitHub Release whose tag matches `vMAJOR.MINOR.PATCH`, such as
-   `v1.0.0`.
+   `v1.0.0` (case-sensitive).
 3. Publish the release. The workflow builds `linux/amd64` and `linux/arm64`,
    refuses to overwrite an existing version tag, and pushes the image to
    `docker.io/wokket/sbx-dotnet11:<tag>`.
