@@ -26,7 +26,7 @@ If you've never used `sbx` before you'll need to auth to gihub and set the auth 
 
 To create the sandbox:
 ``` bash
-    sbx run copilot --name your-name-here --kit ./dotnet11 /path/to/your/repo
+    sbx run copilot --name your-name-here --kit wokket/sbx-dotnet11:v1.0.2 /path/to/your/repo
 ```
 
 You can monitor the logs and tweak network policies from inside `sbx`, or using `sbx policy log your-sandbox-name-here`
@@ -41,13 +41,7 @@ and recreate to trigger a re-read of the kit files
 
 Releases are published as signed Docker Sandbox v3 mixin images:
 
-``` bash
-sbx run copilot --name your-name-here \
-  --kit docker.io/wokket/sbx-dotnet11:v1.0.0 \
-  /path/to/your/repo
-```
-
-Replace `v1.0.0` with the release you want. Release tags are immutable; use
+Replace the version number above with the release you want. Release tags are immutable; use
 the image digest instead of a tag when a fully reproducible environment is
 required. Published images target `linux/amd64` and `linux/arm64`.
 
