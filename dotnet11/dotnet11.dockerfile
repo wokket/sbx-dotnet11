@@ -1,11 +1,9 @@
-ARG DOTNET_SDK_TAG=11.0.101
-
 # .NET 11 SDK from Microsoft's official image.
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS sdk
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS sdk
 
 # ICU, built for Debian 13 to match Docker's built-in copilot sandbox.
-FROM debian:trixie-slim AS build
-RUN apt-get update && apt-get install -y --no-install-recommends libicu76
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends libicu76=76.1-4
 
 COPY --from=sdk /usr/share/dotnet /out/usr/share/dotnet
 
