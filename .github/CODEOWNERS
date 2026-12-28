@@ -1,0 +1,4 @@
+# Changes to publication and security controls require repository-owner review.
+/.github/ @wokket
+/dotnet11/ @wokket
+/SECURITY.md @wokket

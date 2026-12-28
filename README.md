@@ -36,3 +36,21 @@ You can monitor the logs and tweak network policies from inside `sbx`, or using 
     sbx rm dotnet11
 ``` 
 and recreate to trigger a re-read of the kit files
+
+## Published mixin
+
+Releases are published as signed Docker Sandbox v3 mixin images:
+
+``` bash
+sbx run copilot --name your-name-here \
+  --kit docker.io/wokket/sbx-dotnet11:v1.0.0 \
+  /path/to/your/repo
+```
+
+Replace `v1.0.0` with the release you want. Release tags are immutable; use
+the image digest instead of a tag when a fully reproducible environment is
+required. Published images target `linux/amd64` and `linux/arm64`.
+
+The release image includes BuildKit provenance and SBOM attestations and is
+signed with keyless Sigstore. Verify the signature and provenance before use
+when your environment requires supply-chain verification.

@@ -1,0 +1,56 @@
+name: Validate mixin
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build and smoke-test mixin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392 # v3.6.0
+
+      - name: Build both supported architectures
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: ./dotnet11
+          file: ./dotnet11/dotnet11.yaml
+          platforms: linux/amd64,linux/arm64
+          push: false
+          provenance: false
+          sbom: false
+          tags: sbx-dotnet11:validation
+
+      - name: Build smoke-test image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: ./dotnet11
+          file: ./dotnet11/dotnet11.yaml
+          platforms: linux/amd64
+          load: true
+          provenance: false
+          sbom: false
+          tags: sbx-dotnet11:smoke
+
+      - name: Smoke-test installed SDK
+        run: |
+          set -euo pipefail
+          docker run --rm sbx-dotnet11:smoke dotnet --info
+          docker run --rm sbx-dotnet11:smoke dnx --version

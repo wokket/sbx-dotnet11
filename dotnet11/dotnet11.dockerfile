@@ -11,7 +11,6 @@ FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS sdk
 FROM debian:trixie-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends libicu76
 COPY --from=sdk /usr/share/dotnet /out/usr/share/dotnet
-#COPY --from=net10 /usr/share/dotnet/shared /out/usr/share/dotnet/shared
 RUN set -eu; \
     test -f /out/usr/share/dotnet/dnx; \
     mkdir -p /out/usr/local/bin; \
