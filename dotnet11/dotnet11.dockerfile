@@ -16,7 +16,8 @@ RUN set -eu; \
     mkdir -p /out/usr/local/bin; \
     ln -s /usr/share/dotnet/dotnet /out/usr/local/bin/dotnet; \
     ln -s /usr/share/dotnet/dnx /out/usr/local/bin/dnx; \
-    for dir in /lib/*-linux-gnu /usr/lib/*-linux-gnu; do \
+    ln -s usr/lib /out/lib; \
+    for dir in /usr/lib/*-linux-gnu; do \
       mkdir -p "/out$dir"; cp -a "$dir"/*.so* "/out$dir"/; \
     done; \
     for file in /lib/ld-linux* /lib64/ld-linux*; do \
