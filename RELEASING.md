@@ -2,13 +2,6 @@
 
 ## One-time repository setup
 
-1. Create the `production` GitHub environment and require an explicit
-   maintainer approval for deployments.
-2. Add `DOCKERHUB_USERNAME` and a narrowly scoped `DOCKERHUB_TOKEN` to that
-   environment. The token must be limited to pushing
-   `wokket/sbx-dotnet11` and should be rotated regularly.
-3. Enable branch protection, required pull-request review, required status
-   checks for `Validate mixin`, and secret scanning with push protection.
 4. Confirm that the Docker Hub repository is public and that its namespace
    permits multi-architecture OCI images.
 
