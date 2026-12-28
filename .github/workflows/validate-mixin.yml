@@ -49,8 +49,19 @@ jobs:
           sbom: false
           tags: sbx-dotnet11:smoke
 
-      - name: Smoke-test installed SDK
+      - name: Apply mixin to production base image
         run: |
           set -euo pipefail
-          docker run --rm sbx-dotnet11:smoke dotnet --info
-          docker run --rm sbx-dotnet11:smoke dnx --help
+          docker create --name dotnet11-mixin sbx-dotnet11:smoke /bin/true
+          docker create --name dotnet11-base debian:trixie-slim
+          docker export dotnet11-mixin | docker cp - dotnet11-base:/
+          docker commit \
+            --change 'ENV DOTNET_ROOT=/usr/share/dotnet DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1' \
+            dotnet11-base sbx-dotnet11:production-smoke
+          docker rm dotnet11-mixin dotnet11-base
+
+      - name: Smoke-test installed SDK in production base
+        run: |
+          set -euo pipefail
+          docker run --rm sbx-dotnet11:production-smoke dotnet --info
+          docker run --rm sbx-dotnet11:production-smoke dnx --help
