@@ -71,12 +71,23 @@ capabilities:
             set -eu
             export HOME=/home/agent
                         
-            # Install the reviewed plugin revisions directly from GitHub.
-            copilot plugin install --from-github dotnet/skills/plugins/dotnet@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
-            copilot plugin install --from-github dotnet/skills/plugins/dotnet11@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
-            copilot plugin install --from-github dotnet/skills/plugins/dotnet-test@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
-            copilot plugin install --from-github dotnet/skills/plugins/dotnet-diag@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
-            copilot plugin install --from-github dotnet/skills/plugins/dotnet-nuget@33c0c744b09ba5c8c0f73b0ec12cbedbc880641
+            # Register a local marketplace at the reviewed revision.
+            skills_dir=/home/agent/.local/share/dotnet-skills
+            skills_rev=33c0c744b09ba5c8c0f73b0ec12cbedbc8806412
+            if [ -e "$skills_dir" ] || [ -L "$skills_dir" ]; then
+              printf '%s\n' "Refusing to overwrite $skills_dir" >&2
+              exit 1
+            fi
+            git init "$skills_dir"
+            git -C "$skills_dir" fetch --depth 1 https://github.com/dotnet/skills.git "$skills_rev"
+            git -C "$skills_dir" checkout --detach FETCH_HEAD
+            test "$(git -C "$skills_dir" rev-parse HEAD)" = "$skills_rev"
+            copilot plugin marketplace add "$skills_dir"
+            copilot plugin install dotnet@dotnet-agent-skills
+            copilot plugin install dotnet11@dotnet-agent-skills
+            copilot plugin install dotnet-test@dotnet-agent-skills
+            copilot plugin install dotnet-diag@dotnet-agent-skills
+            copilot plugin install dotnet-nuget@dotnet-agent-skills
 
         - description: Install AmazingMCP Server
           user: agent
